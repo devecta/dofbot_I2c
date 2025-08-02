@@ -1,48 +1,70 @@
-/*
- * Copyright (c) 2016 Intel Corporation
- *
- * SPDX-License-Identifier: Apache-2.0
- */
+#include "dofbot_i2c.h"
 
-#include <stdio.h>
-#include <zephyr/kernel.h>
-#include <zephyr/drivers/gpio.h>
-
-/* 1000 msec = 1 sec */
-#define SLEEP_TIME_MS   1000
-
-/* The devicetree node identifier for the "led0" alias. */
-#define LED0_NODE DT_ALIAS(led0)
-
-/*
- * A build error on this line means your board is unsupported.
- * See the sample documentation for information on how to fix this.
- */
-static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
-
-int main(void)
+void main(void)
 {
-	int ret;
-	bool led_state = true;
+    
+    init_i2c();
+#if 0
+    uint16_t angle = 0;
+    bool direction = true;
 
-	if (!gpio_is_ready_dt(&led)) {
-		return 0;
-	}
+    while (1) {
+        servo_set_position(SERVO1_CTRL_ADDR, 0x02, angle);
+        servo_set_position(SERVO2_CTRL_ADDR, 0x03, 180 - angle);
+        if (direction) {
+            angle += 10;
+            if (angle >= 180) {
+                direction = false;
+            }
+        } else {
+            angle -= 10;
+            if (angle <= 180) {
+                direction = true;
+            }
+        }
 
-	ret = gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE);
-	if (ret < 0) {
-		return 0;
-	}
+        k_msleep(500);
+    }
 
-	while (1) {
-		ret = gpio_pin_toggle_dt(&led);
-		if (ret < 0) {
-			return 0;
-		}
-
-		led_state = !led_state;
-		printf("LED state: %s\n", led_state ? "ON" : "OFF");
-		k_msleep(SLEEP_TIME_MS);
-	}
-	return 0;
+    uint16_t angel;
+    bool ret;
+    ret = servo_read_angle(0, &angel);
+    if (ret == 0) {
+        printk("Servo 1 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+    ret = servo_read_angle(1, &angel);
+    if (ret == 0) {
+        printk("Servo 2 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+    ret = servo_read_angle(2, &angel);
+    if (ret == 0) {
+        printk("Servo 3 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+    ret = servo_read_angle(3, &angel);
+    if (ret == 0) {
+        printk("Servo 4 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+    ret = servo_read_angle(4, &angel);
+    if (ret == 0) {
+        printk("Servo 1 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+    ret = servo_read_angle(5, &angel);
+    if (ret == 0) {
+        printk("Servo 1 position: %d\n", angel);
+    } else {
+        printk("Read servo failed: %d\n", ret);
+    }
+#endif
 }
+
+
