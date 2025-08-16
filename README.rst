@@ -1,97 +1,49 @@
-.. zephyr:code-sample:: blinky
-   :name: Blinky
-   :relevant-api: gpio_interface
+# DOFBOT Servo Control with LwM2M (Zephyr RTOS)
 
-   Blink an LED forever using the GPIO API.
+This project provides a Zephyr-based **IPSO Servo Object (3200)** for remote control via LwM2M and an **I²C driver** for controlling DOFBOT’s bus servos.
 
-Overview
-********
+It integrates:
+- **Custom LwM2M Object** (`ipso_servo.c`) → exposes servos to an LwM2M server
+- **I²C Servo Driver** (`dofbot_i2c.c/.h`) → handles low-level servo angle/position control
 
-The Blinky sample blinks an LED forever using the :ref:`GPIO API <gpio_api>`.
+---
 
-The source code shows how to:
+## Features
 
-#. Get a pin specification from the :ref:`devicetree <dt-guide>` as a
-   :c:struct:`gpio_dt_spec`
-#. Configure the GPIO pin as an output
-#. Toggle the pin forever
+### LwM2M Object (`ipso_servo.c`)
+- Object ID `3200` (IPSO Servo)
+- Resources:
+  - **5500** → `Digital Output State` (ON/OFF)
+  - **5600** → `Servo Angle` (0–180°)
+- Up to **6 servo instances** supported
+- Default initialization: `/3200/0` … `/3200/5`
+- Safe bounds checking and error logging
 
-See :zephyr:code-sample:`pwm-blinky` for a similar sample that uses the PWM API instead.
+### DOFBOT I²C Driver (`dofbot_i2c.c`)
+- **I²C device**: `i2c2` (`DT_NODELABEL(i2c2)`)
+- Functions:
+  - `init_i2c()` → initialize bus
+  - `servo_set_angle(addr, angle, id)` → set servo angle (0–180°)
+  - `servo_set_position(reg, id, pos)` → set raw servo position (96–4000)
+  - `servo_read_position(id, *pos)` → read servo position
+  - `servo_read_angle(id, *angle)` → read servo angle in degrees
+- Safe clamping of values:
+  - Angle: `0–180°`
+  - Position: `96–4000`
 
-.. _blinky-sample-requirements:
+---
 
-Requirements
-************
+## Hardware Requirements
 
-Your board must:
+- DOFBOT (or similar bus-servo robotic arm)
+- Servo controller board at **I²C address `0x15`**
+- Servo registers:
+  - Write: `0x11–0x16`
+  - Read: `0x31–0x36`
+- Zephyr-supported hardware with I²C (e.g., ESP32, STM32, nRF52)
 
-#. Have an LED connected via a GPIO pin (these are called "User LEDs" on many of
-   Zephyr's :ref:`boards`).
-#. Have the LED configured using the ``led0`` devicetree alias.
+---
 
-Building and Running
-********************
+## Build Instructions
 
-Build and flash Blinky as follows, changing ``reel_board`` for your board:
-
-.. zephyr-app-commands::
-   :zephyr-app: samples/basic/blinky
-   :board: reel_board
-   :goals: build flash
-   :compact:
-
-After flashing, the LED starts to blink and messages with the current LED state
-are printed on the console. If a runtime error occurs, the sample exits without
-printing to the console.
-
-Build errors
-************
-
-You will see a build error at the source code line defining the ``struct
-gpio_dt_spec led`` variable if you try to build Blinky for an unsupported
-board.
-
-On GCC-based toolchains, the error looks like this:
-
-.. code-block:: none
-
-   error: '__device_dts_ord_DT_N_ALIAS_led_P_gpios_IDX_0_PH_ORD' undeclared here (not in a function)
-
-Adding board support
-********************
-
-To add support for your board, add something like this to your devicetree:
-
-.. code-block:: DTS
-
-   / {
-   	aliases {
-   		led0 = &myled0;
-   	};
-
-   	leds {
-   		compatible = "gpio-leds";
-   		myled0: led_0 {
-   			gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;
-                };
-   	};
-   };
-
-The above sets your board's ``led0`` alias to use pin 13 on GPIO controller
-``gpio0``. The pin flags :c:macro:`GPIO_ACTIVE_HIGH` mean the LED is on when
-the pin is set to its high state, and off when the pin is in its low state.
-
-Tips:
-
-- See :dtcompatible:`gpio-leds` for more information on defining GPIO-based LEDs
-  in devicetree.
-
-- If you're not sure what to do, check the devicetrees for supported boards which
-  use the same SoC as your target. See :ref:`get-devicetree-outputs` for details.
-
-- See :zephyr_file:`include/zephyr/dt-bindings/gpio/gpio.h` for the flags you can use
-  in devicetree.
-
-- If the LED is built in to your board hardware, the alias should be defined in
-  your :ref:`BOARD.dts file <devicetree-in-out-files>`. Otherwise, you can
-  define one in a :ref:`devicetree overlay <set-devicetree-overlays>`.
+1. Place the files in your Zephyr project:

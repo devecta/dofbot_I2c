@@ -12,4 +12,5 @@ target_include_directories(app PRIVATE
 target_sources(app PRIVATE src/main.c)
 target_sources(app PRIVATE src/dofbot_i2c.c)
 target_sources(app PRIVATE src/lwm2m_client_app.c)
+target_sources(app PRIVATE src/servo_object.c)
 

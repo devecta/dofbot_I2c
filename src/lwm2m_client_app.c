@@ -285,8 +285,7 @@ static int lwm2m_setup(void)
 		/* Write hard-coded PSK key to engine */
 		/* First security instance is the right one, because in bootstrap mode, */
 		/* it is the bootstrap PSK. In normal mode, it is the server key */
-		lwm2m_security_set_psk(0, CONFIG_APP_LWM2M_PSK, sizeof(CONFIG_APP_LWM2M_PSK), true,
-				       endpoint_name);
+		lwm2m_security_set_psk(0, CONFIG_APP_LWM2M_PSK, sizeof(CONFIG_APP_LWM2M_PSK), true, endpoint_name);
 	}
 
 #if defined(CONFIG_LWM2M_CLIENT_UTILS_FIRMWARE_UPDATE_OBJ_SUPPORT)
@@ -302,20 +301,21 @@ static int lwm2m_setup(void)
 		lwm2m_ncell_handler_register();
 	}
 
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 0), CLIENT_MANUFACTURER, sizeof(CLIENT_MANUFACTURER),
-			  sizeof(CLIENT_MANUFACTURER), LWM2M_RES_DATA_FLAG_RO);
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 1), CLIENT_MODEL_NUMBER, sizeof(CLIENT_MODEL_NUMBER),
-			  sizeof(CLIENT_MODEL_NUMBER), LWM2M_RES_DATA_FLAG_RO);
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 2), CLIENT_SERIAL_NUMBER, sizeof(CLIENT_SERIAL_NUMBER),
-			  sizeof(CLIENT_SERIAL_NUMBER), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 0), CLIENT_MANUFACTURER, sizeof(CLIENT_MANUFACTURER), sizeof(CLIENT_MANUFACTURER), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 1), CLIENT_MODEL_NUMBER, sizeof(CLIENT_MODEL_NUMBER), sizeof(CLIENT_MODEL_NUMBER), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 2), CLIENT_SERIAL_NUMBER, sizeof(CLIENT_SERIAL_NUMBER), sizeof(CLIENT_SERIAL_NUMBER), LWM2M_RES_DATA_FLAG_RO);
 	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 10), &mem_free, sizeof(mem_free), sizeof(mem_free), 0);
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 17), CONFIG_BOARD, sizeof(CONFIG_BOARD),
-			  sizeof(CONFIG_BOARD), LWM2M_RES_DATA_FLAG_RO);
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 18), CLIENT_HW_VER, sizeof(CLIENT_HW_VER),
-			  sizeof(CLIENT_HW_VER), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 17), CONFIG_BOARD, sizeof(CONFIG_BOARD), sizeof(CONFIG_BOARD), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 18), CLIENT_HW_VER, sizeof(CLIENT_HW_VER), sizeof(CLIENT_HW_VER), LWM2M_RES_DATA_FLAG_RO);
+	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 21), &mem_total, sizeof(mem_total), sizeof(mem_total), 0);
 	
-	lwm2m_set_res_buf(&LWM2M_OBJ(3, 0, 21), &mem_total, sizeof(mem_total),
-			  sizeof(mem_total), 0);
+
+/*static int motor_state = 0;
+static int motor_speed = 0;
+
+lwm2m_create_object_inst(&LWM2M_OBJ(1024, 0));
+lwm2m_set_res_buf(&LWM2M_OBJ(1024, 0, 0), &motor_state, sizeof(motor_state), sizeof(motor_state),LWM2M_RES_DATA_FLAG_RW);
+lwm2m_set_res_buf(&LWM2M_OBJ(1024, 0, 1), &motor_speed, sizeof(motor_speed), sizeof(motor_speed), LWM2M_RES_DATA_FLAG_RW);*/
 	return 0;
 }
 
@@ -328,20 +328,16 @@ static void date_time_event_handler(const struct date_time_evt *evt)
 
 		    LOG_INF("Obtained date-time from modem");
 		    date_time_now(&time);
-		    lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_DEVICE_ID, 0, CURRENT_TIME_RID),
-				     (int32_t)(time / 1000));
-			lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_LOCATION_ID, 0, LOCATION_TIMESTAMP_RID),
-					 (int32_t)(time / 1000));
+		    //lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_DEVICE_ID, 0, CURRENT_TIME_RID), (int32_t)(time / 1000));
+			//lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_LOCATION_ID, 0, LOCATION_TIMESTAMP_RID), (int32_t)(time / 1000));
 		break;}
 	    case DATE_TIME_OBTAINED_NTP: {
 		    int64_t time = 0;
 
 		    LOG_INF("Obtained date-time from NTP server");
 		    date_time_now(&time);
-		    lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_DEVICE_ID, 0, CURRENT_TIME_RID),
-				     (int32_t)(time / 1000));
-			lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_LOCATION_ID, 0, LOCATION_TIMESTAMP_RID),
-                 (int32_t)(time / 1000));
+		    //lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_DEVICE_ID, 0, CURRENT_TIME_RID), (int32_t)(time / 1000));
+			//lwm2m_set_s32(&LWM2M_OBJ(LWM2M_OBJECT_LOCATION_ID, 0, LOCATION_TIMESTAMP_RID), (int32_t)(time / 1000));
 		break;}
 	    case DATE_TIME_NOT_OBTAINED:
 		    LOG_INF("Could not obtain date-time update");
