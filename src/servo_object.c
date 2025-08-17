@@ -20,8 +20,8 @@ LOG_MODULE_REGISTER(ipso_servo, LOG_LEVEL_INF);
 static bool servo_state[MAX_INSTANCE_COUNT];
 static uint8_t servo_angle[MAX_INSTANCE_COUNT];
 
-static const uint8_t servo_ctrl_addr[MAX_INSTANCE_COUNT] = {0x11, 0x12, 0x13, 0x14, 0x15, 0x16};
-static const uint8_t servo_read_addr[MAX_INSTANCE_COUNT] = {0x31, 0x32, 0x33, 0x34, 0x35, 0x36};
+static const uint8_t servo_ctrl_addr[MAX_INSTANCE_COUNT] = {SERVO1_CTRL_ADDR, SERVO2_CTRL_ADDR, SERVO3_CTRL_ADDR, SERVO4_CTRL_ADDR, SERVO5_CTRL_ADDR, SERVO6_CTRL_ADDR};
+static const uint8_t servo_read_addr[MAX_INSTANCE_COUNT] = {SERVO1_READ_ADDR, SERVO2_READ_ADDR, SERVO3_READ_ADDR, SERVO4_READ_ADDR, SERVO5_READ_ADDR, SERVO6_READ_ADDR};
 
 static struct lwm2m_engine_obj servo_obj;
 static struct lwm2m_engine_obj_field fields[] = {
@@ -37,12 +37,11 @@ static int servo_angle_write_cb(uint16_t obj_inst_id, uint16_t res_id,
                                 uint16_t res_inst_id, uint8_t *data,
                                 uint16_t data_len, bool last_block, size_t total_size)
 {
-    float angle;
+    uint16_t angle;
     memcpy(&angle, data, MIN(sizeof(angle), data_len));
-    if (angle < 0.0f || angle > 180)
+    if (angle < 0 || angle > 180)
         return -EINVAL;
-    uint16_t pos = angle_to_position(angle);
-    servo_set_position(servo_ctrl_addr[obj_inst_id], obj_inst_id, pos);
+    servo_set_position(servo_ctrl_addr[obj_inst_id], obj_inst_id + 0x1, angle);
     return 0;
 }
 
@@ -57,7 +56,7 @@ static void *servo_angle_read_cb(uint16_t obj_inst_id, uint16_t res_id,
                                  uint16_t res_inst_id, size_t *data_len)
 {
     float angle = 0;
-    if (servo_read_angle(servo_read_addr[obj_inst_id], &angle) == 0) {
+    if (servo_read_angle(obj_inst_id + 1, &angle) == 0) {
         //memcpy(data, &angle, sizeof(float));
         return sizeof(float);
     } else {
