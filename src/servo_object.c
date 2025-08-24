@@ -17,8 +17,14 @@ LOG_MODULE_REGISTER(ipso_servo, LOG_LEVEL_INF);
 #define SERVO_VERSION_MINOR          0
 #define SENSOR_NAME                  "Servo"
 
+#define STACK_SIZE 1024
+#define THREAD_PRIORITY 7
+
+static struct k_thread my_thread_data;
 static bool servo_state[MAX_INSTANCE_COUNT];
 static uint8_t servo_angle[MAX_INSTANCE_COUNT];
+static uint16_t angle = 0u;
+static uint8_t objectIndex = 0u;
 
 static const uint8_t servo_ctrl_addr[MAX_INSTANCE_COUNT] = {SERVO1_CTRL_ADDR, SERVO2_CTRL_ADDR, SERVO3_CTRL_ADDR, SERVO4_CTRL_ADDR, SERVO5_CTRL_ADDR, SERVO6_CTRL_ADDR};
 static const uint8_t servo_read_addr[MAX_INSTANCE_COUNT] = {SERVO1_READ_ADDR, SERVO2_READ_ADDR, SERVO3_READ_ADDR, SERVO4_READ_ADDR, SERVO5_READ_ADDR, SERVO6_READ_ADDR};
@@ -37,11 +43,8 @@ static int servo_angle_write_cb(uint16_t obj_inst_id, uint16_t res_id,
                                 uint16_t res_inst_id, uint8_t *data,
                                 uint16_t data_len, bool last_block, size_t total_size)
 {
-    uint16_t angle;
     memcpy(&angle, data, MIN(sizeof(angle), data_len));
-    if (angle < 0 || angle > 180)
-        return -EINVAL;
-    servo_set_position(servo_ctrl_addr[obj_inst_id], obj_inst_id + 0x1, angle);
+    objectIndex = obj_inst_id;
     return 0;
 }
 
@@ -129,4 +132,23 @@ static int ipso_servo_init(void)
     return 0;
 }
 
+
+
+    /* The thread entry function */
+void my_thread_fn(void *a, void *b, void *c)
+{
+    while (1) {
+        if (angle < 0 || angle > 180)
+        {
+            return -EINVAL;
+        }
+        else
+        {
+            servo_set_position(servo_ctrl_addr[objectIndex], objectIndex + 0x1, angle);
+        }
+        k_sleep(K_SECONDS(1));
+    }
+
+}
+K_THREAD_DEFINE(my_tid, STACK_SIZE, my_thread_fn, NULL, NULL, NULL, THREAD_PRIORITY, 0, 0);
 SYS_INIT(ipso_servo_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
